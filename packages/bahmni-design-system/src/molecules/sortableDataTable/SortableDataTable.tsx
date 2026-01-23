@@ -8,9 +8,12 @@ import {
   TableCell,
   DataTableHeader,
   DataTableSkeleton,
+  TableExpandRow,
+  TableExpandHeader,
+  TableExpandedRow,
 } from '@carbon/react';
 import classnames from 'classnames';
-import React from 'react';
+import React, { useState } from 'react';
 import styles from './styles/SortableDataTable.module.scss';
 
 interface SortableDataTableProps<T> {
@@ -23,6 +26,8 @@ interface SortableDataTableProps<T> {
   emptyStateMessage?: string;
   renderCell?: (row: T, cellId: string) => React.ReactNode;
   className?: string;
+  expandable?: boolean;
+  renderExpandedContent?: (row: T) => React.ReactNode;
 }
 
 export const SortableDataTable = <T extends { id: string }>({
@@ -36,7 +41,10 @@ export const SortableDataTable = <T extends { id: string }>({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   renderCell = (row, cellId) => (row as any)[cellId],
   className = 'sortable-data-table',
+  expandable = false,
+  renderExpandedContent,
 }: SortableDataTableProps<T>) => {
+  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   if (errorStateMessage) {
     return (
       <p
@@ -76,6 +84,18 @@ export const SortableDataTable = <T extends { id: string }>({
 
   const rowMap = new Map(rows.map((row) => [row.id, row]));
 
+  const toggleRow = (rowId: string) => {
+    setExpandedRows((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(rowId)) {
+        newSet.delete(rowId);
+      } else {
+        newSet.add(rowId);
+      }
+      return newSet;
+    });
+  };
+
   return (
     <div
       className={classnames(className, styles.sortableDataTableBody)}
@@ -92,6 +112,7 @@ export const SortableDataTable = <T extends { id: string }>({
           <Table {...getTableProps()} aria-label={ariaLabel} size="md">
             <TableHead>
               <TableRow>
+                {expandable && <TableExpandHeader />}
                 {tableHeaders.map((header) => {
                   const headerProps = getHeaderProps({
                     header,
@@ -110,14 +131,26 @@ export const SortableDataTable = <T extends { id: string }>({
             <TableBody>
               {tableRows.map((row) => {
                 const originalRow = rowMap.get(row.id)!;
+                const isExpanded = expandedRows.has(row.id);
                 return (
-                  <TableRow {...getRowProps({ row })} key={row.id}>
-                    {row.cells.map((cell) => (
-                      <TableCell key={cell.id}>
-                        {renderCell(originalRow, cell.info.header)}
-                      </TableCell>
-                    ))}
-                  </TableRow>
+                  <React.Fragment key={row.id}>
+                    <TableExpandRow
+                      {...getRowProps({ row })}
+                      isExpanded={isExpanded}
+                      onExpand={() => toggleRow(row.id)}
+                    >
+                      {row.cells.map((cell) => (
+                        <TableCell key={cell.id}>
+                          {renderCell(originalRow, cell.info.header)}
+                        </TableCell>
+                      ))}
+                    </TableExpandRow>
+                    {expandable && isExpanded && renderExpandedContent && (
+                      <TableExpandedRow colSpan={tableHeaders.length + 1}>
+                        {renderExpandedContent(originalRow)}
+                      </TableExpandedRow>
+                    )}
+                  </React.Fragment>
                 );
               })}
             </TableBody>

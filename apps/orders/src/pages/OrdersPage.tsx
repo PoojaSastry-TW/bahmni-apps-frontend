@@ -20,16 +20,46 @@ export const OrdersPage: React.FC = () => {
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const headers = [
-    { key: 'expand', header: '' },
-    { key: 'badge', header: '' },
     { key: 'patientName', header: 'Patient Name' },
-    { key: 'identifier', header: 'Identifier' },
+    { key: 'identifier', header: 'Patient Identifier' },
     { key: 'ordersPending', header: 'Orders Pending and Names' },
     { key: 'priority', header: 'Priority' },
     { key: 'status', header: 'Status' },
-    { key: 'provider', header: 'Provider' },
     { key: 'dateTime', header: 'Date and Time' },
     { key: 'owner', header: 'Owner' },
+  ];
+
+  const dummyRows = [
+    {
+      id: '1',
+      patientName: 'John Doe',
+      identifier: 'GAN123456',
+      ordersPending: 'Blood Test, X-Ray',
+      priority: 'High',
+      status: 'Pending',
+      dateTime: '2026-01-23 10:30 AM',
+      owner: 'Lab Technician',
+    },
+    {
+      id: '2',
+      patientName: 'Jane Smith',
+      identifier: 'GAN789012',
+      ordersPending: 'MRI Scan',
+      priority: 'Medium',
+      status: 'In Progress',
+      dateTime: '2026-01-23 11:15 AM',
+      owner: 'Radiology',
+    },
+    {
+      id: '3',
+      patientName: 'Robert Brown',
+      identifier: 'GAN345678',
+      ordersPending: 'CT Scan, Blood Test',
+      priority: 'Low',
+      status: 'Completed',
+      dateTime: '2026-01-22 02:45 PM',
+      owner: 'Nurse',
+    },
   ];
 
   if (isLoading) {
@@ -76,9 +106,9 @@ export const OrdersPage: React.FC = () => {
                     <div className={styles.ordersTable}>
                       <SortableDataTable
                         headers={headers}
-                        rows={[]}
+                        rows={dummyRows}
                         ariaLabel={`${tab.display} orders`}
-                        loading
+                        className={styles.ordersDataTable}
                       />
                     </div>
                   </div>

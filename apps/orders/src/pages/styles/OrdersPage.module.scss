@@ -48,6 +48,26 @@
   overflow: hidden;
 }
 
+.ordersDataTable {
+  :global(thead tr) {
+    background-color: #E0E0E0 !important;
+  }
+
+  :global(thead th) {
+    background-color: #E0E0E0 !important;
+    font-weight: bold !important;
+    color: #161616 !important;
+  }
+
+  :global(thead th *),
+  :global(thead th button),
+  :global(thead th .cds--table-sort) {
+    background-color: #E0E0E0 !important;
+    font-weight: bold !important;
+    color: #161616 !important;
+  }
+}
+
 .errorContainer {
   display: flex;
   align-items: center;
